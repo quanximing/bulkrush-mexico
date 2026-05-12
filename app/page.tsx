@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import { 
   MessageCircle, Globe, CheckCircle2, Play, Star, 
@@ -237,7 +237,8 @@ const StatItem = ({ end, label, suffix = "" }: { end: number, label: string, suf
   );
 };
 
-export default function App() {
+// --- 新增一个组件函数，把原 App 里的东西全丢进来 ---
+function DashboardContent() {
   const [lang, setLang] = useState<'en' | 'es'>('es');
   const searchParams = useSearchParams(); // 2. 获取 URL 参数
   const [activeTab, setActiveTab] = useState(0);
@@ -274,7 +275,7 @@ export default function App() {
     });
     return parts.join(' | ');
   };
-  
+
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
@@ -308,7 +309,7 @@ export default function App() {
     });
   };
 
-  return (
+   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-100">
       
       {/* --- 导航栏 --- */}
@@ -596,5 +597,15 @@ export default function App() {
         WA Mayoreo
       </button>
     </div>
+  );
+}
+
+// --- 现在的 App 组件只负责这个 ---
+export default function App() {
+  return (
+    // fallback 可以放一个背景色，防止加载时白屏闪烁
+    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

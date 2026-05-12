@@ -15,8 +15,8 @@ export const pageview = (url: string) => {
     });
   }
 };
-
-export const event = (action: string, { category, label, value }: any) => {
+ 
+export const event = (action: string, { category, label, value, show_price}: any) => {
   if (typeof window !== 'undefined' && window.gtag) {
     window.gtag('event', action, {
       event_category: category,
