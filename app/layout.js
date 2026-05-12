@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: 'Bulkrush | Wholesale Electronics Jakarta  - Original Audio & Tech',
-  description: 'The most reliable supplier for original JBL speakers and beauty tech in Indonesia. Same day dispatch, tiered pricing, and 6-month local warranty.',
-  keywords: ['Wholesale Jakarta', 'JBL Supplier Indonesia', 'B2B Electronics Jakarta'],
+  title: 'Bulkrush | Wholesale Electronics CDMX  - Original Audio & Tech',
+  description: 'The most reliable supplier for original JBL speakers and beauty tech in Mexico. Same day dispatch, tiered pricing, and 6-month local warranty.',
+  keywords: ['Wholesale CDMX', 'JBL Supplier Mexico', 'B2B Electronics CDMX'],
 };
 
 export default function RootLayout({ children }) {
