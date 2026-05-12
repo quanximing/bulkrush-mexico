@@ -16,6 +16,7 @@ import 'react-lite-youtube-embed/dist/LiteYouTubeEmbed.css';
 import CountUp from 'react-countup';
 import { useInView } from 'react-intersection-observer';
 import * as gtag from './lib/gtag'; 
+import { useSearchParams } from 'next/navigation'; // 1. 引入 hook
 
 // --- 货币转换函数 (CNY 转 USD 和 MXN) ---
 const EXCHANGE_RATES = {
@@ -238,11 +239,42 @@ const StatItem = ({ end, label, suffix = "" }: { end: number, label: string, suf
 
 export default function App() {
   const [lang, setLang] = useState<'en' | 'es'>('es');
+  const searchParams = useSearchParams(); // 2. 获取 URL 参数
   const [activeTab, setActiveTab] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   
   const t = translations[lang];
 
+  // 3. 定义显示规则：只有当 URL 包含 ?show_price=true 时才显示真实价格
+  // 你可以自定义这个 key 和 value，比如 ?token=your_secret_key
+  const canShowPrice = searchParams.get('show_price') === 'true';
+
+  // 4. 修改价格格式化函数，使其支持隐藏逻辑
+  const formatPrice = (cnyPrice: number, lang: 'en' | 'es') => {
+    if (!canShowPrice) return "****"; // 如果没有权限，直接返回星号
+
+    if (lang === 'en') {
+      const usdPrice = cnyPrice * EXCHANGE_RATES.CNY_TO_USD;
+      return `$${usdPrice.toFixed(2)} USD`;
+    } else {
+      const mxnPrice = Math.round(cnyPrice * EXCHANGE_RATES.CNY_TO_MXN);
+      return `$${mxnPrice.toLocaleString('es-MX')} MXN`;
+    }
+  };
+
+  // 5. 修改阶梯价格格式化函数
+  const formatTiers = (tiersCNY: string, lang: 'en' | 'es') => {
+    const parts = tiersCNY.split('|').map(part => {
+      const [qty, priceStr] = part.split(':');
+      const cnyPrice = parseFloat(priceStr.trim());
+      
+      // 调用上面修改后的 formatPrice
+      const formattedPrice = formatPrice(cnyPrice, lang);
+      return `${qty}: ${formattedPrice}`;
+    });
+    return parts.join(' | ');
+  };
+  
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll);
